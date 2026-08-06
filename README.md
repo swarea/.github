@@ -1,19 +1,16 @@
 # .github
 
-Organization defaults. GitHub reads some of these files for any repository here
-that does not have its own copy, so a change to one of them takes effect
-immediately across every repository that was relying on it.
+This repository is where GitHub looks for organization defaults. A file here is
+used by any repository that does not have its own copy, so a change to one takes
+effect immediately across every repository that was relying on it.
 
-| File | Applies where |
-| --- | --- |
-| `profile/README.md` | the organization page |
-| `docs/repository-baseline.md` | nothing automatically — it is read, not inherited |
-| `docs/commit-format.md` | nothing automatically — repositories link to it |
+Nothing here is inherited yet. `docs/repository-baseline.md` and
+`docs/commit-format.md` are read rather than inherited — a repository links to
+them, and neither reaches anything on its own.
 
-Nothing here is inherited by another repository yet. A default
-`CONTRIBUTING.md` and a default pull request template are the next two things
-to land, each on its own, so that the repositories each of them reaches can be
-checked before the next arrives.
+A default `CONTRIBUTING.md` and a default pull request template are the next two
+things to land, each on its own, so that the repositories each of them reaches
+can be checked before the next arrives.
 
 Inheritance is all-or-nothing per file. A repository that has its own copy
 ignores the default entirely rather than merging with it.
