@@ -38,11 +38,42 @@ Examples:
 
 - If a repository requires a merge method, disable conflicting methods in the
   repository settings.
-- If `AGENTS.md` is canonical, `CLAUDE.md` imports it with `@AGENTS.md` instead
-  of copying it.
+- If the same guidance has to reach more than one agent, the copies must not be
+  able to disagree. Importing one file from the other, generating one from the
+  other, and a test that fails when they diverge all satisfy this. Two hand-kept
+  copies do not.
+
+The second example is written as an outcome on purpose. An earlier version
+prescribed one mechanism — `CLAUDE.md` importing `AGENTS.md` — and a repository
+here that had chosen a different one, a test pinning the two files together, was
+read as violating this rule when it was enforcing it more strictly than the
+example asked. A rule that names a mechanism turns every other working solution
+into a false finding.
 
 A repository does not need a policy for every setting. Platform defaults are
 acceptable when no binding policy has been declared.
+
+## Reading a difference before calling it a defect
+
+A repository that differs from another is not thereby wrong. Rule 3 asks for one
+source per policy, not one policy across repositories, and the section above
+already says a repository that departs from a rule states why and what it does
+instead.
+
+So the question to ask of a difference is not what it is but **where its reason
+is written**. Both of these have been mistaken here for drift:
+
+- two agent files kept byte-identical by a test, whose docstring says the
+  duplication is deliberate and asks that the contract and the test be changed
+  together
+- continuous integration left on manual dispatch, whose workflow says why —
+  metered Actions minutes on a private repository, where a permanently red check
+  would hide real failures
+
+Both were read as defects from the outside — one by comparing file sizes, the
+other by noticing a workflow file existed. Neither reading opened the file that
+carried the reason. A difference with its reason written down is a decision; a
+difference with nothing written is the one worth asking about.
 
 ## 4. Guard irreversible risks before they cause harm
 
