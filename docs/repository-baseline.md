@@ -96,6 +96,30 @@ other names the two conditions under which its manual trigger goes back to
 automatic. A rule written that way can be tested against the world. A rule that
 only explains itself can only be agreed with.
 
+### The check can be what breaks the premise
+
+A premise that names a finite resource has a further trap: **measuring it spends
+it.** One rule here was kept because continuous integration minutes were metered
+and runs were being refused. Confirming that the refusal had lifted meant running
+the gates that had not run — which consumed enough of the allowance to bring the
+refusal back within the hour. The measurement was honest, the conclusion was
+correct at the moment it was drawn, and acting on it made it false.
+
+So for a premise about capacity, quota, cost, or rate:
+
+- a passing check proves the premise held **a moment ago**, not that it holds now
+- the cheapest confirmation is someone else's evidence, not a fresh run of your
+  own — another repository on the same account had been running CI all along,
+  which cost nothing to observe
+- when the change that follows will itself consume the resource, say so in the
+  change, and say what to do when it runs out again
+
+That last part is what saved this from being a mess rather than a lesson: the
+change that turned the triggers on wrote down what to do if runs were refused
+again — name the date, take the trigger out, leave no red check standing — and
+when it happened, there was nothing to work out.
+
+
 ## 4. Guard irreversible risks before they cause harm
 
 Use technical safeguards where practical for secrets, destructive operations,
