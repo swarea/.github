@@ -72,8 +72,29 @@ is written**. Both of these have been mistaken here for drift:
 
 Both were read as defects from the outside — one by comparing file sizes, the
 other by noticing a workflow file existed. Neither reading opened the file that
-carried the reason. A difference with its reason written down is a decision; a
-difference with nothing written is the one worth asking about.
+carried the reason.
+
+**But a written reason is not a correct one.** A reason rests on a premise, and a
+premise expires: a cost that is no longer charged, a tool limitation that has
+since been lifted, a constraint that belonged to a different stage of the
+project. A rule with its reasoning attached survives *longer* than one without,
+because the reasoning makes it look settled — which is the failure mode, not a
+defence against it.
+
+So a difference has three states, not two:
+
+| | what to do |
+| --- | --- |
+| no reason written | ask what it is |
+| a reason written, premise still true | leave it alone |
+| a reason written, premise no longer true | retire the rule, not just the reasoning |
+
+Which means a rule should say **what would make it obsolete**, so the third case
+can be detected by checking rather than by re-reading. Both examples above
+already do this — one asks that its contract and its test change together, the
+other names the two conditions under which its manual trigger goes back to
+automatic. A rule written that way can be tested against the world. A rule that
+only explains itself can only be agreed with.
 
 ## 4. Guard irreversible risks before they cause harm
 
