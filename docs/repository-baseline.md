@@ -92,9 +92,16 @@ So a difference has three states, not two:
 Which means a rule should say **what would make it obsolete**, so the third case
 can be detected by checking rather than by re-reading. Both examples above
 already do this — one asks that its contract and its test change together, the
-other names the two conditions under which its manual trigger goes back to
-automatic. A rule written that way can be tested against the world. A rule that
-only explains itself can only be agreed with.
+other names the condition under which its manual trigger goes back to automatic
+**and how to confirm that condition without being misled**, because a refused run
+presents as a failure rather than as a refusal. A rule written that way can be
+tested against the world. A rule that only explains itself can only be agreed
+with.
+
+Note what that second clause is doing. A retirement condition still has to be
+observed, and observation can go wrong in its own way — the same trap one layer
+down. A rule that names the condition but not how to read it hands the next
+person a test they can fail while believing they passed.
 
 ### The check can be what breaks the premise
 
