@@ -1,0 +1,154 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>swarea — repository mark generator</title>
+<!--
+  Makes a repository's docs/assets/mark.png from a source card.
+
+  The rule this encodes is in docs/repository-mark.md beside it. It existed as
+  prose before it existed as a mechanism, and in that gap one repository's mark
+  drifted from it -- 180x220 with no tile, displayed in a 96x96 box.
+
+  A served page, a canvas, a download. No dependency and no build, so it works
+  from a file:// URL and needs nothing installed.
+
+  The source is a file you choose rather than a path this repository holds. The
+  card set is not in any repository and has moved before; a page that reads what
+  you hand it does not care where it lives.
+-->
+<style>
+  :root{color-scheme:light}
+  body{font:16px/1.55 ui-sans-serif,system-ui,sans-serif;margin:2rem;max-width:52rem;color:#191b1f}
+  h1{font-size:1.4rem;margin:0 0 .4rem}
+  p{margin:.4rem 0 1rem}
+  label{display:block;margin:.9rem 0 .25rem;font-weight:600}
+  input[type=number],input[type=text]{font:inherit;padding:.35rem .5rem;border:1px solid #ebebe8;border-radius:6px;width:9rem}
+  .row{display:flex;gap:1.4rem;flex-wrap:wrap}
+  button{font:inherit;font-weight:600;background:#38548c;color:#fff;border:0;border-radius:6px;padding:.6rem 1.1rem;cursor:pointer;margin-top:1.1rem}
+  button[disabled]{opacity:.45;cursor:default}
+  canvas{border:1px solid #ebebe8;max-width:100%;margin-top:1rem;background:
+    repeating-conic-gradient(#f0f0ee 0 25%, #fff 0 50%) 0 0/16px 16px}
+  code{background:#f2f2f0;border-radius:4px;padding:.05rem .3rem}
+  #out{margin-top:1rem}
+</style>
+<h1>Repository mark</h1>
+<p>Generates <code>docs/assets/mark.png</code> from a source card. Save it into
+<code>docs/assets/</code>. Regenerate the social preview afterwards — it draws
+this file.</p>
+
+<label for="src">Source image</label>
+<input id="src" type="file" accept="image/*">
+
+<div class="row">
+  <div>
+    <label for="size">Output size (px)</label>
+    <input id="size" type="number" value="512" min="16" step="1">
+  </div>
+  <div>
+    <label for="shown">Displayed at (px)</label>
+    <input id="shown" type="number" value="96" min="8" step="1">
+  </div>
+  <div>
+    <label for="radius">Radius token (px)</label>
+    <input id="radius" type="number" value="14" min="0" step="1">
+  </div>
+  <div>
+    <label for="ground">Ground</label>
+    <input id="ground" type="text" value="#f7f7f6" spellcheck="false">
+  </div>
+</div>
+
+<button id="go" type="button" disabled>Generate and download</button>
+<div id="out"></div>
+
+<script>
+  // Defaults, not constants. ADR-0005 fixed these for this repository and the
+  // fields above are what let another one differ without editing the page.
+  //
+  //   size   512 -- what GitHub and the README both take without resampling
+  //   shown   96 -- the width the README renders it at
+  //   radius  14 -- `--r-lg`. The rounding is the *proportion* that token gives
+  //                 at the displayed size, scaled up: size * radius / shown.
+  //                 Rounding 14px at 512 would be a barely-softened square.
+  //   ground  #f7f7f6 -- the one number here that is not a token. The set
+  //                 shipped eighteen slightly different warm whites; ADR-0005
+  //                 records why they became this one.
+  const $ = (id) => document.getElementById(id);
+  const out = $("out");
+  let bitmap = null;
+
+  $("src").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    $("go").disabled = true;
+    if (!file) return;
+    try {
+      bitmap = await createImageBitmap(file);
+      $("go").disabled = false;
+      out.textContent = `${file.name} — ${bitmap.width}×${bitmap.height}`;
+    } catch (err) {
+      bitmap = null;
+      out.textContent = "could not read that image: " + err.message;
+    }
+  });
+
+  function draw() {
+    const size = Math.round(Number($("size").value));
+    const shown = Math.round(Number($("shown").value));
+    const token = Number($("radius").value);
+    const ground = $("ground").value.trim();
+    // The proportion the token gives at the size it is displayed, carried to the
+    // size the file is written at. This is the whole of the radius rule.
+    const r = Math.round(size * token / shown);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const x = canvas.getContext("2d");
+
+    // Rounded rectangle first, then everything else clipped inside it, so the
+    // corner is transparent rather than a corner of ground colour. A mark that
+    // carries its own square corners cannot sit on a page of any other shade.
+    x.beginPath();
+    x.roundRect(0, 0, size, size, r);
+    x.clip();
+
+    // The ground is painted rather than taken from the source, so a card whose
+    // own background is a neighbouring shade of white lands on exactly this one.
+    x.fillStyle = ground;
+    x.fillRect(0, 0, size, size);
+
+    // Square-cropped from the centre before scaling: a source that is not square
+    // would otherwise be squashed, and the artwork in these cards is centred.
+    const side = Math.min(bitmap.width, bitmap.height);
+    const sx = (bitmap.width - side) / 2;
+    const sy = (bitmap.height - side) / 2;
+    x.imageSmoothingQuality = "high";
+    x.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size);
+
+    return { canvas, r, size };
+  }
+
+  $("go").addEventListener("click", () => {
+    if (!bitmap) return;
+    let made;
+    try {
+      made = draw();
+    } catch (err) {
+      out.textContent = "could not draw: " + err.message;
+      return;
+    }
+    out.textContent = "";
+    out.appendChild(made.canvas);
+    const note = document.createElement("p");
+    note.textContent =
+      `${made.size}×${made.size}, corner radius ${made.r}px. ` +
+      "Save as docs/assets/mark.png, then regenerate the social preview.";
+    out.appendChild(note);
+    made.canvas.toBlob((blob) => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "mark.png";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }, "image/png");
+  });
+</script>

@@ -7,7 +7,9 @@ effect immediately across every repository that was relying on it.
 Two kinds of file live here. Some are inherited: GitHub hands them to a
 repository that has none of its own. The rest, under `docs/`, are read rather
 than inherited — a repository links to them, and they reach nothing by
-themselves.
+themselves. `docs/repository-mark.md` is of the second kind and carries a tool
+beside it, because a rule about the shape of a file is followed more reliably
+when the thing that makes the file is next to the rule.
 
 Add a default on its own, not alongside another. Each one reaches a different
 set of repositories, and that set is what needs checking before the next lands.
